@@ -60,7 +60,9 @@ function SavingsSectionImpl({
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<SavingsGoal | null>(null)
   const [nombre, setNombre] = useState('')
+  const [nombreError, setNombreError] = useState<string | null>(null)
   const [montoObjetivo, setMontoObjetivo] = useState('')
+  const [montoObjetivoError, setMontoObjetivoError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [fechaObjetivo, setFechaObjetivo] = useState('')
 
@@ -84,7 +86,9 @@ function SavingsSectionImpl({
   function openCreate() {
     setEditing(null)
     setNombre('')
+    setNombreError(null)
     setMontoObjetivo('')
+    setMontoObjetivoError(null)
     setCurrency(currencies[0] ?? 'COP')
     setFechaObjetivo('')
     setShowForm(true)
@@ -93,7 +97,9 @@ function SavingsSectionImpl({
   function openEdit(goal: SavingsGoal) {
     setEditing(goal)
     setNombre(goal.nombre)
+    setNombreError(null)
     setMontoObjetivo(String(goal.monto_objetivo))
+    setMontoObjetivoError(null)
     setCurrency(goal.currency)
     setFechaObjetivo(goal.fecha_objetivo ?? '')
     setShowForm(true)
@@ -106,9 +112,22 @@ function SavingsSectionImpl({
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault()
+    let hasError = false
+    if (!nombre.trim()) {
+      setNombreError('El nombre es obligatorio')
+      hasError = true
+    }
+    const parsedMonto = parseFloat(montoObjetivo)
+    if (!montoObjetivo || isNaN(parsedMonto) || parsedMonto <= 0) {
+      setMontoObjetivoError('El monto objetivo debe ser mayor a 0')
+      hasError = true
+    }
+    if (hasError) return
+    setNombreError(null)
+    setMontoObjetivoError(null)
     const parsed: Omit<SavingsGoal, 'id'> = {
       nombre,
-      monto_objetivo: parseFloat(montoObjetivo) || 0,
+      monto_objetivo: parsedMonto,
       currency,
       status: editing?.status ?? 'active',
       fecha_objetivo: fechaObjetivo || null,
@@ -436,12 +455,14 @@ function SavingsSectionImpl({
                 <input
                   type="text"
                   value={nombre}
-                  onChange={e => setNombre(e.target.value)}
-                  required
+                  onChange={e => { setNombre(e.target.value); if (nombreError) setNombreError(null) }}
                   disabled={isPending}
                   placeholder="Ej: Viaje a Europa"
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-violet-600 focus:outline-none focus:ring-1 focus:ring-violet-600/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500 dark:focus:border-violet-500 disabled:opacity-50"
                 />
+                {nombreError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{nombreError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -449,12 +470,15 @@ function SavingsSectionImpl({
                 </label>
                 <AmountInput
                   value={montoObjetivo}
-                  onChange={setMontoObjetivo}
+                  onChange={v => { setMontoObjetivo(v); if (montoObjetivoError) setMontoObjetivoError(null) }}
                   decimals={2}
                   min={1}
                   required
                   accent="violet"
                 />
+                {montoObjetivoError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{montoObjetivoError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">

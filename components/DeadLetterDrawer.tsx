@@ -2,33 +2,12 @@
 
 import { useState } from 'react'
 import type { PendingOp } from '@/lib/db/schema'
-import { formatAmount } from '@/lib/format'
-
-interface TransactionCreatePayload {
-  user_id: string
-  description: string
-  date: string
-  income: number | null
-  expense: number | null
-  currency: string
-  category: string | null
-}
-
-function isTransactionCreatePayload(value: unknown): value is TransactionCreatePayload {
-  if (value == null || typeof value !== 'object') return false
-  const v = value as Record<string, unknown>
-  return (
-    typeof v.description === 'string' &&
-    typeof v.currency === 'string' &&
-    (typeof v.income === 'number' || v.income === null) &&
-    (typeof v.expense === 'number' || v.expense === null)
-  )
-}
 
 interface DeadLetterDrawerProps {
   failedOps: PendingOp[]
   onRetry: (id: string) => void
   onDismiss: (id: string) => void
+  onClose: () => void
 }
 
 const OP_LABELS: Record<string, string> = {
@@ -72,7 +51,18 @@ function humanize(type: string): string {
   return OP_LABELS[type] ?? type
 }
 
-export function DeadLetterDrawer({ failedOps, onRetry, onDismiss }: DeadLetterDrawerProps) {
+const LABEL_KEYS = ['description', 'nombre', 'name', 'label', 'title'] as const
+
+function extractLabel(payload: unknown): string | null {
+  if (payload == null || typeof payload !== 'object') return null
+  const p = payload as Record<string, unknown>
+  for (const k of LABEL_KEYS) {
+    if (typeof p[k] === 'string' && (p[k] as string).length > 0) return p[k] as string
+  }
+  return null
+}
+
+export function DeadLetterDrawer({ failedOps, onRetry, onDismiss, onClose }: DeadLetterDrawerProps) {
   const [confirming, setConfirming] = useState<string | null>(null)
 
   if (failedOps.length === 0) return null
@@ -80,11 +70,24 @@ export function DeadLetterDrawer({ failedOps, onRetry, onDismiss }: DeadLetterDr
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 max-h-80 overflow-y-auto">
       <div className="animate-modal mx-auto max-w-5xl px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-3">
-          Operaciones fallidas ({failedOps.length})
-        </p>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+            Operaciones fallidas ({failedOps.length})
+          </p>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
         <ul className="space-y-2">
-          {failedOps.map(op => (
+          {failedOps.map(op => {
+            const label = extractLabel(op.payload)
+            return (
             <li
               key={op.id}
               className="flex items-start justify-between gap-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 dark:border-rose-800/40 dark:bg-rose-950/30"
@@ -93,22 +96,9 @@ export function DeadLetterDrawer({ failedOps, onRetry, onDismiss }: DeadLetterDr
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
                   {humanize(op.type)}
                 </p>
-                {op.type === 'transaction.create' && (() => {
-                  if (!isTransactionCreatePayload(op.payload)) {
-                    console.warn('[DeadLetterDrawer] invalid transaction.create payload', op.id, op.payload)
-                    return null
-                  }
-                  const payload = op.payload
-                  const amount = payload.income ?? payload.expense ?? null
-                  return (
-                    <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate">
-                      {payload.description || 'Sin descripción'}
-                      {amount !== null
-                        ? ` — ${formatAmount(amount)} ${payload.currency}`
-                        : ' — monto no disponible'}
-                    </p>
-                  )
-                })()}
+                <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate">
+                  {label ?? op.type}
+                </p>
                 {op.error && (
                   <p className="mt-0.5 text-xs text-rose-600 dark:text-rose-400 break-words">
                     {op.error}
@@ -139,7 +129,8 @@ export function DeadLetterDrawer({ failedOps, onRetry, onDismiss }: DeadLetterDr
                 )}
               </div>
             </li>
-          ))}
+            )
+          })}
         </ul>
       </div>
     </div>

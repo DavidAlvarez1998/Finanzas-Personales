@@ -110,7 +110,9 @@ function InversionesSectionImpl({
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Investment | null>(null)
   const [nombre, setNombre] = useState('')
+  const [nombreError, setNombreError] = useState<string | null>(null)
   const [principal, setPrincipal] = useState('')
+  const [principalError, setPrincipalError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [fechaInicio, setFechaInicio] = useState(
     () => new Date().toISOString().split('T')[0]
@@ -140,7 +142,9 @@ function InversionesSectionImpl({
   function openCreate() {
     setEditing(null)
     setNombre('')
+    setNombreError(null)
     setPrincipal('')
+    setPrincipalError(null)
     setCurrency(currencies[0] ?? 'COP')
     setFechaInicio(new Date().toISOString().split('T')[0])
     setFechaVencimiento('')
@@ -153,7 +157,9 @@ function InversionesSectionImpl({
   function openEdit(inv: Investment) {
     setEditing(inv)
     setNombre(inv.nombre)
+    setNombreError(null)
     setPrincipal(String(inv.principal))
+    setPrincipalError(null)
     setCurrency(inv.currency)
     setFechaInicio(inv.fecha_inicio)
     setFechaVencimiento(inv.fecha_vencimiento ?? '')
@@ -170,9 +176,22 @@ function InversionesSectionImpl({
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault()
+    let hasError = false
+    if (!nombre.trim()) {
+      setNombreError('El nombre es obligatorio')
+      hasError = true
+    }
+    const parsedPrincipal = parseFloat(principal)
+    if (!principal || isNaN(parsedPrincipal) || parsedPrincipal <= 0) {
+      setPrincipalError('El capital inicial debe ser mayor a 0')
+      hasError = true
+    }
+    if (hasError) return
+    setNombreError(null)
+    setPrincipalError(null)
     const payload: Record<string, unknown> = {
       nombre,
-      principal: parseFloat(principal) || 0,
+      principal: parsedPrincipal,
       currency,
       fecha_inicio: fechaInicio,
       fecha_vencimiento: fechaVencimiento.trim() || null,
@@ -475,12 +494,14 @@ function InversionesSectionImpl({
                 <input
                   type="text"
                   value={nombre}
-                  onChange={e => setNombre(e.target.value)}
-                  required
+                  onChange={e => { setNombre(e.target.value); if (nombreError) setNombreError(null) }}
                   disabled={isPending}
                   placeholder="Ej: Plazo fijo Banco XYZ"
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500 dark:focus:border-emerald-500 disabled:opacity-50"
                 />
+                {nombreError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{nombreError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -488,12 +509,15 @@ function InversionesSectionImpl({
                 </label>
                 <AmountInput
                   value={principal}
-                  onChange={setPrincipal}
+                  onChange={v => { setPrincipal(v); if (principalError) setPrincipalError(null) }}
                   decimals={2}
                   min={1}
                   required
                   accent="sky"
                 />
+                {principalError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{principalError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">

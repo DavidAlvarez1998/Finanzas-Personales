@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/lib/db/index'
 
@@ -21,10 +22,40 @@ export function SyncStatusBadge({ drawerOpen: _drawerOpen, onToggleDrawer }: Syn
     0
   )
 
-  if (!queuedCount && !failedCount) return null
+  const [justSynced, setJustSynced] = useState(false)
+  const prevQueuedRef = useRef(queuedCount)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (prevQueuedRef.current > 0 && queuedCount === 0) {
+      setJustSynced(true)
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => {
+        setJustSynced(false)
+        timerRef.current = null
+      }, 2000)
+    }
+    prevQueuedRef.current = queuedCount
+  }, [queuedCount])
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  if (!queuedCount && !failedCount && !justSynced) return null
 
   return (
     <div className="flex items-center gap-1.5 transition-opacity duration-200">
+      {justSynced && !queuedCount && (
+        <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Sincronizado
+        </span>
+      )}
       {queuedCount > 0 && (
         <span className="flex items-center gap-1 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
           <span className="inline-block h-2 w-2 animate-spin rounded-full border border-zinc-500 border-t-transparent dark:border-zinc-400" />

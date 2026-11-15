@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { login, register } from '@/app/actions/auth'
 
 type Mode = 'login' | 'register'
@@ -131,6 +132,18 @@ export function LoginForm() {
                 <EyeIcon open={showPassword} />
               </button>
             </div>
+            {isLogin && (
+              <div className="mt-1 text-right">
+                <Link href="/forgot-password" className="text-xs text-sky-600 hover:text-sky-500 transition-colors dark:text-sky-400 dark:hover:text-sky-300">
+                  Olvidé mi contraseña
+                </Link>
+              </div>
+            )}
+            {!isLogin && (
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                Mínimo 8 caracteres
+              </p>
+            )}
           </div>
 
           {!isLogin && (

@@ -12,6 +12,7 @@ interface SummaryCardsProps {
   ratesError?: boolean
   period?: SummaryPeriod
   onPeriodChange?: (p: SummaryPeriod) => void
+  onRetryRates?: () => void
 }
 
 const EMPTY_GROUP: CurrencyGroup = { currency: 'COP', income: 0, expense: 0, balance: 0 }
@@ -51,6 +52,7 @@ export function SummaryCards({
   ratesError,
   period = 'month',
   onPeriodChange,
+  onRetryRates,
 }: SummaryCardsProps) {
   const display = groups.length === 0 ? [EMPTY_GROUP] : groups
 
@@ -77,9 +79,19 @@ export function SummaryCards({
       <div className="space-y-3">
         {onPeriodChange && <PeriodPills period={period} onPeriodChange={onPeriodChange} />}
         {ratesError && (
-          <p className="text-xs text-amber-600 dark:text-amber-400 px-1">
-            No se pudo obtener el tipo de cambio. Mostrando valores originales.
-          </p>
+          <div className="flex items-center gap-2 px-1">
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              No se pudo obtener el tipo de cambio. Mostrando valores originales.
+            </p>
+            {onRetryRates && (
+              <button
+                onClick={onRetryRates}
+                className="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 hover:bg-amber-200 transition-colors dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50"
+              >
+                Reintentar
+              </button>
+            )}
+          </div>
         )}
         {display.map(g => (
           <div key={g.currency} className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -21,12 +21,15 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Debt | null>(null)
   const [description, setDescription] = useState('')
+  const [descriptionError, setDescriptionError] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
+  const [amountError, setAmountError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [dueDate, setDueDate] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [payingDebtId, setPayingDebtId] = useState<string | null>(null)
   const [payAmount, setPayAmount] = useState('')
+  const [payAmountError, setPayAmountError] = useState<string | null>(null)
   const [payNote, setPayNote] = useState('')
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null)
 
@@ -55,7 +58,9 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
   function openNew() {
     setEditing(null)
     setDescription('')
+    setDescriptionError(null)
     setAmount('')
+    setAmountError(null)
     setCurrency(currencies[0] ?? 'COP')
     setDueDate('')
     setShowForm(true)
@@ -64,8 +69,10 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
   function openEdit(d: Debt) {
     setEditing(d)
     setDescription(d.description)
+    setDescriptionError(null)
     // amount is now a number — convert to string for the input
     setAmount(String(d.amount))
+    setAmountError(null)
     setCurrency(d.currency)
     setDueDate(d.due_date ?? '')
     setShowForm(true)
@@ -73,9 +80,19 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!description || !amount) return
+    let hasError = false
+    if (!description.trim()) {
+      setDescriptionError('La descripción es obligatoria')
+      hasError = true
+    }
     const parsedAmount = parseFloat(amount)
-    if (isNaN(parsedAmount) || parsedAmount <= 0) return
+    if (!amount || isNaN(parsedAmount) || parsedAmount <= 0) {
+      setAmountError('El monto debe ser mayor a 0')
+      hasError = true
+    }
+    if (hasError) return
+    setDescriptionError(null)
+    setAmountError(null)
 
     if (editing) {
       onUpdate({
@@ -218,7 +235,7 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
                         Editar
                       </button>
                       <button
-                        onClick={e => { e.stopPropagation(); setPayingDebtId(d.id); setPayAmount(''); setPayNote('') }}
+                        onClick={e => { e.stopPropagation(); setPayingDebtId(d.id); setPayAmount(''); setPayAmountError(null); setPayNote('') }}
                         className="rounded px-2 py-1 text-xs text-zinc-500 hover:bg-emerald-100 hover:text-emerald-700 transition-colors dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400"
                       >
                         + Abonar
@@ -289,22 +306,27 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
                 <input
                   type="text"
                   value={description}
-                  onChange={e => setDescription(e.target.value)}
+                  onChange={e => { setDescription(e.target.value); if (descriptionError) setDescriptionError(null) }}
                   placeholder="Ej: Préstamo banco"
-                  required
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500"
                 />
+                {descriptionError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{descriptionError}</p>
+                )}
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_80px] gap-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">Monto</label>
                   <AmountInput
                     value={amount}
-                    onChange={setAmount}
+                    onChange={v => { setAmount(v); if (amountError) setAmountError(null) }}
                     decimals={2}
                     accent="amber"
                     required
                   />
+                  {amountError && (
+                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{amountError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">Divisa</label>
@@ -381,6 +403,12 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
             <form
               onSubmit={e => {
                 e.preventDefault()
+                const parsedPay = parseFloat(payAmount)
+                if (!payAmount || isNaN(parsedPay) || parsedPay <= 0) {
+                  setPayAmountError('El monto debe ser mayor a 0')
+                  return
+                }
+                setPayAmountError(null)
                 const fd = new FormData()
                 fd.set('amount', payAmount)
                 fd.set('note', payNote)
@@ -391,7 +419,10 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
             >
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Monto</label>
-                <AmountInput value={payAmount} onChange={setPayAmount} decimals={2} accent="amber" required />
+                <AmountInput value={payAmount} onChange={v => { setPayAmount(v); if (payAmountError) setPayAmountError(null) }} decimals={2} accent="amber" required />
+                {payAmountError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{payAmountError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Nota <span className="normal-case text-zinc-400">(opcional)</span></label>

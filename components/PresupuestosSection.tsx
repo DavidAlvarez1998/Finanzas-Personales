@@ -71,7 +71,9 @@ function PresupuestosSectionImpl({
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Presupuesto | null>(null)
   const [nombre, setNombre] = useState('')
+  const [nombreError, setNombreError] = useState<string | null>(null)
   const [total, setTotal] = useState('')
+  const [totalError, setTotalError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
@@ -79,7 +81,9 @@ function PresupuestosSectionImpl({
   const [itemModalFor, setItemModalFor] = useState<string | null>(null)
   const [editingItem, setEditingItem] = useState<PresupuestoItem | null>(null)
   const [itemNombre, setItemNombre] = useState('')
+  const [itemNombreError, setItemNombreError] = useState<string | null>(null)
   const [itemMonto, setItemMonto] = useState('')
+  const [itemMontoError, setItemMontoError] = useState<string | null>(null)
   const [itemCategory, setItemCategory] = useState('')
   const [deletingItemId, setDeletingItemId] = useState<string | null>(null)
 
@@ -144,7 +148,9 @@ function PresupuestosSectionImpl({
   function openNewPresupuesto() {
     setEditing(null)
     setNombre('')
+    setNombreError(null)
     setTotal('')
+    setTotalError(null)
     setCurrency(currencies[0] ?? 'COP')
     setShowForm(true)
   }
@@ -152,15 +158,28 @@ function PresupuestosSectionImpl({
   function openEditPresupuesto(p: Presupuesto) {
     setEditing(p)
     setNombre(p.nombre)
+    setNombreError(null)
     setTotal(String(p.total))
+    setTotalError(null)
     setCurrency(p.currency)
     setShowForm(true)
   }
 
   function handlePresupuestoSubmit(e: React.FormEvent) {
     e.preventDefault()
+    let hasError = false
+    if (!nombre.trim()) {
+      setNombreError('El nombre es obligatorio')
+      hasError = true
+    }
     const parsedTotal = parseFloat(total)
-    if (!nombre || isNaN(parsedTotal) || parsedTotal <= 0) return
+    if (!total || isNaN(parsedTotal) || parsedTotal <= 0) {
+      setTotalError('El total debe ser mayor a 0')
+      hasError = true
+    }
+    if (hasError) return
+    setNombreError(null)
+    setTotalError(null)
 
     if (editing) {
       onUpdate(editing.id, { nombre, total: parsedTotal, currency, mes: editing.mes, anio: editing.anio })
@@ -174,7 +193,9 @@ function PresupuestosSectionImpl({
     setItemModalFor(presupuestoId)
     setEditingItem(null)
     setItemNombre('')
+    setItemNombreError(null)
     setItemMonto('')
+    setItemMontoError(null)
     setItemCategory('')
   }
 
@@ -182,14 +203,27 @@ function PresupuestosSectionImpl({
     setItemModalFor(presupuestoId)
     setEditingItem(item)
     setItemNombre(item.nombre)
+    setItemNombreError(null)
     setItemMonto(String(item.monto))
+    setItemMontoError(null)
     setItemCategory(item.category ?? '')
   }
 
   function handleItemSubmit(e: React.FormEvent) {
     e.preventDefault()
+    let hasError = false
+    if (!itemNombre.trim()) {
+      setItemNombreError('El nombre es obligatorio')
+      hasError = true
+    }
     const parsedMonto = parseFloat(itemMonto)
-    if (!itemNombre || isNaN(parsedMonto) || parsedMonto <= 0) return
+    if (!itemMonto || isNaN(parsedMonto) || parsedMonto <= 0) {
+      setItemMontoError('El monto debe ser mayor a 0')
+      hasError = true
+    }
+    if (hasError) return
+    setItemNombreError(null)
+    setItemMontoError(null)
 
     const category = itemCategory.trim() || null
 
@@ -451,11 +485,13 @@ function PresupuestosSectionImpl({
                 <input
                   type="text"
                   value={nombre}
-                  onChange={e => setNombre(e.target.value)}
+                  onChange={e => { setNombre(e.target.value); if (nombreError) setNombreError(null) }}
                   placeholder="Ej: Sueldo enero"
-                  required
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500"
                 />
+                {nombreError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{nombreError}</p>
+                )}
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_80px] gap-2">
                 <div>
@@ -464,11 +500,14 @@ function PresupuestosSectionImpl({
                   </label>
                   <AmountInput
                     value={total}
-                    onChange={setTotal}
+                    onChange={v => { setTotal(v); if (totalError) setTotalError(null) }}
                     decimals={2}
                     accent="sky"
                     required
                   />
+                  {totalError && (
+                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{totalError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
@@ -525,11 +564,13 @@ function PresupuestosSectionImpl({
                 <input
                   type="text"
                   value={itemNombre}
-                  onChange={e => setItemNombre(e.target.value)}
+                  onChange={e => { setItemNombre(e.target.value); if (itemNombreError) setItemNombreError(null) }}
                   placeholder="Ej: Arriendo"
-                  required
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500"
                 />
+                {itemNombreError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{itemNombreError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
@@ -537,11 +578,14 @@ function PresupuestosSectionImpl({
                 </label>
                 <AmountInput
                   value={itemMonto}
-                  onChange={setItemMonto}
+                  onChange={v => { setItemMonto(v); if (itemMontoError) setItemMontoError(null) }}
                   decimals={2}
                   accent="sky"
                   required
                 />
+                {itemMontoError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{itemMontoError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">

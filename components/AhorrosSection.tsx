@@ -38,6 +38,7 @@ function AhorrosSectionImpl({
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<AhorroAccount | null>(null)
   const [nombre, setNombre] = useState('')
+  const [nombreError, setNombreError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
 
   // Account delete confirm
@@ -64,6 +65,7 @@ function AhorrosSectionImpl({
   function openCreate() {
     setEditing(null)
     setNombre('')
+    setNombreError(null)
     setCurrency(currencies[0] ?? 'COP')
     setShowForm(true)
   }
@@ -71,6 +73,7 @@ function AhorrosSectionImpl({
   function openEdit(account: AhorroAccount) {
     setEditing(account)
     setNombre(account.nombre)
+    setNombreError(null)
     setCurrency(account.currency)
     setShowForm(true)
   }
@@ -82,6 +85,11 @@ function AhorrosSectionImpl({
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!nombre.trim()) {
+      setNombreError('El nombre es obligatorio')
+      return
+    }
+    setNombreError(null)
     const fd = new FormData()
     fd.set('nombre', nombre)
     fd.set('currency', currency)
@@ -358,12 +366,14 @@ function AhorrosSectionImpl({
                 <input
                   type="text"
                   value={nombre}
-                  onChange={e => setNombre(e.target.value)}
-                  required
+                  onChange={e => { setNombre(e.target.value); if (nombreError) setNombreError(null) }}
                   disabled={isPending}
                   placeholder="Ej: Ahorro dólares"
                   className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500 dark:focus:border-sky-500 disabled:opacity-50"
                 />
+                {nombreError && (
+                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{nombreError}</p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">

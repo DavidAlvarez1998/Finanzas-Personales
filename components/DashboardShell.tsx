@@ -1125,6 +1125,19 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
     })
   }, [])
 
+  const handleRetryRates = useCallback(() => {
+    if (!activeDisplayCurrency) return
+    // Clear all rate entries for the current display currency to force re-fetch
+    const newRates = new Map(rates)
+    for (const [key] of rates) {
+      if (key.endsWith(`_${activeDisplayCurrency}`)) {
+        newRates.delete(key)
+      }
+    }
+    setRates(newRates)
+    setRatesError(false)
+  }, [activeDisplayCurrency, rates])
+
   const handleDisplayCurrencyChange = useCallback((code: string | null) => {
     setActiveDisplayCurrency(code)
     if (OFFLINE_ENABLED) {
@@ -1160,7 +1173,14 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
     }
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-zinc-400 dark:text-zinc-500 text-sm animate-pulse">Cargando datos...</div>
+        <div className="flex flex-col items-center gap-4">
+          <div className="space-y-2 w-64">
+            <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-700 animate-pulse w-full" />
+            <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-700 animate-pulse w-4/5" />
+            <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-700 animate-pulse w-3/5" />
+          </div>
+          <p className="text-zinc-400 dark:text-zinc-500 text-sm">Sincronizando tus datos…</p>
+        </div>
       </div>
     )
   }
@@ -1168,9 +1188,9 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
   const showOfflineFirstBoot = OFFLINE_ENABLED && !online && transactions.length === 0
 
   const badgeCounts: BadgeCounts = {
-    debts: debts.length,
+    debts: debts.filter(d => (d.remaining ?? 0) > 0).length,
     presupuestos: presupuestos.length,
-    savings: savingsGoals.length,
+    savings: savingsGoals.filter(g => g.status === 'active').length,
     ahorros: ahorroAccounts.length,
     inversiones: investments.length,
   }
@@ -1191,6 +1211,21 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
             >
               <UserCircle className="w-5 h-5" />
             </button>
+            <button
+              onClick={() => window.dispatchEvent(new Event('open-settings'))}
+              aria-label="Settings"
+              className="hidden md:inline-flex items-center justify-center rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+            {activeDisplayCurrency && (
+              <span className="hidden md:inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                {activeDisplayCurrency}
+              </span>
+            )}
             {OFFLINE_ENABLED && (
               <SyncStatusBadge
                 drawerOpen={drawerOpen}
@@ -1227,6 +1262,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
             ratesError={ratesError}
             period={summaryPeriod}
             onPeriodChange={setSummaryPeriod}
+            onRetryRates={handleRetryRates}
           />
         )}
 
@@ -1253,9 +1289,9 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
               }`}
             >
               Deudas
-              {debts.length > 0 && (
+              {badgeCounts.debts > 0 && (
                 <span className="ml-2 rounded-full bg-amber-600 px-1.5 py-0.5 text-xs font-bold">
-                  {debts.length}
+                  {badgeCounts.debts}
                 </span>
               )}
             </button>
@@ -1283,9 +1319,9 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
               }`}
             >
               Metas
-              {savingsGoals.length > 0 && (
+              {badgeCounts.savings > 0 && (
                 <span className="ml-2 rounded-full bg-violet-600 px-1.5 py-0.5 text-xs font-bold text-white">
-                  {savingsGoals.length}
+                  {badgeCounts.savings}
                 </span>
               )}
             </button>
@@ -1477,6 +1513,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
           failedOps={failedOps}
           onRetry={handleRetry}
           onDismiss={handleDismiss}
+          onClose={() => setDrawerOpen(false)}
         />
       )}
 

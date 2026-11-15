@@ -380,11 +380,18 @@ function TransactionTableImpl({ transactions, onEdit, onDelete, isPending }: Pro
       {/* Mobile card list */}
       <div className="block sm:hidden space-y-3">
         {paginated.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-600">
-            {searchQuery
-              ? 'No hay registros que coincidan con la búsqueda'
-              : `No hay registros para ${MONTHS[filterMonth]} ${filterYear}`}
-          </p>
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-5 py-10 text-center dark:border-zinc-800 dark:bg-zinc-900/50">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {searchQuery
+                ? 'No hay registros que coincidan con la búsqueda'
+                : `No hay registros para ${MONTHS[filterMonth]} ${filterYear}`}
+            </p>
+            {!searchQuery && filtered.length === 0 && (
+              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                Agregá tu primera transacción con el botón + Ingreso o + Egreso.
+              </p>
+            )}
+          </div>
         ) : (
           paginated.map(t => (
             <div key={t.id} className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -412,24 +419,24 @@ function TransactionTableImpl({ transactions, onEdit, onDelete, isPending }: Pro
                 <button
                   onClick={() => onEdit(t)}
                   disabled={isPending}
-                  title="Editar"
-                  className={`rounded-md p-1.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-900 transition-colors dark:hover:bg-zinc-700 dark:hover:text-white ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-900 transition-colors dark:hover:bg-zinc-700 dark:hover:text-white ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   </svg>
+                  <span className="text-xs">Editar</span>
                 </button>
                 <button
                   onClick={() => confirmDelete(t.id)}
                   disabled={isPending}
-                  title="Eliminar"
-                  className={`rounded-md p-1.5 text-zinc-400 hover:bg-rose-100/80 hover:text-rose-600 transition-colors dark:hover:bg-rose-900/50 dark:hover:text-rose-400 ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1.5 text-zinc-400 hover:bg-rose-100/80 hover:text-rose-600 transition-colors dark:hover:bg-rose-900/50 dark:hover:text-rose-400 ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <polyline points="3 6 5 6 21 6"/>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                   </svg>
+                  <span className="text-xs">Eliminar</span>
                 </button>
               </div>
             </div>
