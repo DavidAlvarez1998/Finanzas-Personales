@@ -51,6 +51,7 @@ export function OfflineProvider({ userId, children }: OfflineProviderProps) {
       const stale = await isSyncStale(30_000)
       if (!stale) return
       try {
+        await resetFailedAndDrain()
         await hydrateFromServer(userId)
         setSyncError(null)
       } catch (err) {

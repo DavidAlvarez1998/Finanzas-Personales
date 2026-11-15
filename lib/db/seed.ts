@@ -1,5 +1,4 @@
 import { db } from './index'
-import { drainQueue } from './sync'
 import type { PendingOp } from './schema'
 import type { Transaction, Debt, DebtPayment, Presupuesto, PresupuestoItem, SavingsGoal, SavingsContribution, Investment, InvestmentReturn, AhorroAccount, AhorroMovimiento } from '@/types'
 import { markHydrated, clearHydrated } from './hydration-flag'
@@ -163,11 +162,7 @@ export async function isSyncStale(thresholdMs = 2 * 60 * 1000): Promise<boolean>
  *  - last_sync_at is bumped ONLY after the Dexie tx commits
  */
 export async function hydrateFromServer(userId: string): Promise<void> {
-  // STEP 1 — Drain first. drainQueue() never throws; surviving ops become
-  // protected IDs in step 3.
-  await drainQueue()
-
-  // STEP 2 — Fetch snapshot. Abort BEFORE touching Dexie if this fails.
+  // Fetch snapshot. Abort BEFORE touching Dexie if this fails.
   const res = await fetch('/api/sync', { cache: 'no-store' })
 
   if (res.status === 401) {
@@ -190,6 +185,19 @@ export async function hydrateFromServer(userId: string): Promise<void> {
     .where('status').anyOf('queued', 'processing', 'failed')
     .toArray()
   const protectedIds = collectProtectedIdsByTable(survivingOps)
+
+  // STEP 3.5 — Check for pending user.* ops that should block meta rewrites.
+  // user.display_currency and user.currencies ops have no optimistic_id so they
+  // are invisible to collectProtectedIdsByTable. We guard them separately.
+  // Count is read OUTSIDE the tx (same pattern as survivingOps above).
+  // Assumption: drainQueue() already ran in STEP 1 and no concurrent drain
+  // fires during hydrateFromServer, so this count is stable for the duration
+  // of the tx.
+  const pendingUserOpsCount = await db.pending_ops
+    .where('type').anyOf('user.display_currency', 'user.currencies')
+    .and(op => op.status === 'queued' || op.status === 'processing' || op.status === 'failed')
+    .count()
+  const skipUserMeta = pendingUserOpsCount > 0
 
   // STEP 4 — One rw transaction over all hydrated tables + meta.
   await db.transaction(
@@ -263,8 +271,12 @@ export async function hydrateFromServer(userId: string): Promise<void> {
 
       // 4c. Meta writes — inside the same tx so last_sync_at only bumps
       // when the full clear+bulkAdd succeeds.
-      await db.meta.put({ key: 'user_currencies',  value: snapshot.currencies })
-      await db.meta.put({ key: 'display_currency', value: snapshot.display_currency })
+      // user_currencies and display_currency are skipped when there is a
+      // pending user.* op (queued/processing/failed) — see STEP 3.5 above.
+      if (!skipUserMeta) {
+        await db.meta.put({ key: 'user_currencies',  value: snapshot.currencies })
+        await db.meta.put({ key: 'display_currency', value: snapshot.display_currency })
+      }
       await db.meta.put({ key: 'hydrated_user_id', value: userId })
       await db.meta.put({ key: 'last_sync_at',     value: Date.now() })
     }
