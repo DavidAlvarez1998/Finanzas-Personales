@@ -43,13 +43,11 @@ export function OfflineProvider({ userId, children }: OfflineProviderProps) {
     return () => window.removeEventListener('offline-sync:auth-expired', handleAuthExpired)
   }, [router])
 
-  // Mount hydration with 30s stale guard (R3) + error surfacing (R4)
+  // Mount hydration: always hydrate on fresh page load if online (R3) + error surfacing (R4)
   useEffect(() => {
     if (!userId) return
     async function maybeHydrate() {
       if (typeof navigator === 'undefined' || !navigator.onLine) return
-      const stale = await isSyncStale(30_000)
-      if (!stale) return
       try {
         await resetFailedAndDrain()
         await hydrateFromServer(userId)
@@ -74,7 +72,7 @@ export function OfflineProvider({ userId, children }: OfflineProviderProps) {
         console.error('[OfflineProvider] drain on focus failed:', err)
         // continue to hydrate anyway — stale-check will decide
       }
-      const stale = await isSyncStale()
+      const stale = await isSyncStale(30_000)
       if (!stale) return
       try {
         await hydrateFromServer(userId)
