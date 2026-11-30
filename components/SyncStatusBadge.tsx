@@ -16,18 +16,26 @@ export function SyncStatusBadge({ drawerOpen: _drawerOpen, onToggleDrawer }: Syn
     0
   )
 
+  const processingCount = useLiveQuery<number, 0>(
+    () => db.pending_ops.where('status').equals('processing').count(),
+    [],
+    0
+  )
+
   const failedCount = useLiveQuery<number, 0>(
     () => db.pending_ops.where('status').equals('failed').count(),
     [],
     0
   )
 
+  const inProgressCount = queuedCount + processingCount
+
   const [justSynced, setJustSynced] = useState(false)
-  const prevQueuedRef = useRef(queuedCount)
+  const prevInProgressRef = useRef(inProgressCount)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (prevQueuedRef.current > 0 && queuedCount === 0) {
+    if (prevInProgressRef.current > 0 && inProgressCount === 0) {
       setJustSynced(true)
       if (timerRef.current) clearTimeout(timerRef.current)
       timerRef.current = setTimeout(() => {
@@ -35,8 +43,8 @@ export function SyncStatusBadge({ drawerOpen: _drawerOpen, onToggleDrawer }: Syn
         timerRef.current = null
       }, 2000)
     }
-    prevQueuedRef.current = queuedCount
-  }, [queuedCount])
+    prevInProgressRef.current = inProgressCount
+  }, [inProgressCount])
 
   useEffect(() => {
     return () => {

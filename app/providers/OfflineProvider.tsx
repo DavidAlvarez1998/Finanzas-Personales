@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback, createContext, useContext } from 'rea
 import { useRouter } from 'next/navigation'
 import { hydrateFromServer, isSyncStale } from '@/lib/db/seed'
 import { clearHydrated } from '@/lib/db/hydration-flag'
-import { useSyncTrigger, resetFailedAndDrain } from '@/lib/hooks/useSyncTrigger'
+import { useSyncTrigger } from '@/lib/hooks/useSyncTrigger'
+import { drainQueue } from '@/lib/db/sync'
 
 interface OfflineContextValue {
   userId: string
@@ -49,7 +50,7 @@ export function OfflineProvider({ userId, children }: OfflineProviderProps) {
     async function maybeHydrate() {
       if (typeof navigator === 'undefined' || !navigator.onLine) return
       try {
-        await resetFailedAndDrain()
+        await drainQueue()
         await hydrateFromServer(userId)
         setSyncError(null)
       } catch (err) {
@@ -67,7 +68,7 @@ export function OfflineProvider({ userId, children }: OfflineProviderProps) {
     async function handleVisibility() {
       if (document.visibilityState !== 'visible' || !navigator.onLine) return
       try {
-        await resetFailedAndDrain()
+        await drainQueue()
       } catch (err) {
         console.error('[OfflineProvider] drain on focus failed:', err)
         // continue to hydrate anyway — stale-check will decide
