@@ -877,12 +877,17 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
   const handleCreateInvestment = useCallback((payload: Record<string, unknown>) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment.create', {
-          user_id: userId,
-          ...payload,
-        })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Inversión creada')
+        try {
+          const result = await writeOp('investment.create', {
+            user_id: userId,
+            ...payload,
+          })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Inversión creada')
+        } catch (err) {
+          console.error('[handleCreateInvestment]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
@@ -891,18 +896,28 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       if (v != null) fd.set(k, String(v))
     })
     startTransition(async () => {
-      const result = await createInvestment(fd)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Inversión creada')
+      try {
+        const result = await createInvestment(fd)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Inversión creada')
+      } catch (err) {
+        console.error('[handleCreateInvestment]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [userId])
 
   const handleUpdateInvestment = useCallback((id: string, payload: Record<string, unknown>) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment.update', { id, ...payload })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Inversión actualizada')
+        try {
+          const result = await writeOp('investment.update', { id, ...payload })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Inversión actualizada')
+        } catch (err) {
+          console.error('[handleUpdateInvestment]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
@@ -911,53 +926,83 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       if (v != null) fd.set(k, String(v))
     })
     startTransition(async () => {
-      const result = await updateInvestment(id, fd)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Inversión actualizada')
+      try {
+        const result = await updateInvestment(id, fd)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Inversión actualizada')
+      } catch (err) {
+        console.error('[handleUpdateInvestment]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [])
 
   const handleDeleteInvestment = useCallback((id: string) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment.delete', { id })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Inversión eliminada')
+        try {
+          const result = await writeOp('investment.delete', { id })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Inversión eliminada')
+        } catch (err) {
+          console.error('[handleDeleteInvestment]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
     startTransition(async () => {
-      const result = await deleteInvestment(id)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Inversión eliminada')
+      try {
+        const result = await deleteInvestment(id)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Inversión eliminada')
+      } catch (err) {
+        console.error('[handleDeleteInvestment]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [])
 
   const handleUpdateInvestmentStatus = useCallback((id: string, status: InvestmentStatus) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment.status', { investment_id: id, status })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Estado actualizado')
+        try {
+          const result = await writeOp('investment.status', { investment_id: id, status })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Estado actualizado')
+        } catch (err) {
+          console.error('[handleUpdateInvestmentStatus]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
     startTransition(async () => {
-      const result = await updateInvestmentStatus(id, status)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Estado actualizado')
+      try {
+        const result = await updateInvestmentStatus(id, status)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Estado actualizado')
+      } catch (err) {
+        console.error('[handleUpdateInvestmentStatus]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [])
 
   const handleAddReturn = useCallback((investmentId: string, payload: Record<string, unknown>) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment_return.create', {
-          investment_id: investmentId,
-          ...payload,
-        })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Retorno registrado')
+        try {
+          const result = await writeOp('investment_return.create', {
+            investment_id: investmentId,
+            ...payload,
+          })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Retorno registrado')
+        } catch (err) {
+          console.error('[handleAddReturn]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
@@ -966,25 +1011,40 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       if (v != null) fd.set(k, String(v))
     })
     startTransition(async () => {
-      const result = await addReturn(investmentId, fd)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Retorno registrado')
+      try {
+        const result = await addReturn(investmentId, fd)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Retorno registrado')
+      } catch (err) {
+        console.error('[handleAddReturn]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [])
 
   const handleDeleteReturn = useCallback((id: string) => {
     if (OFFLINE_ENABLED) {
       startTransition(async () => {
-        const result = await writeOp('investment_return.delete', { id })
-        if (!result.ok) toast.error(result.error)
-        else toast.success('Retorno eliminado')
+        try {
+          const result = await writeOp('investment_return.delete', { id })
+          if (!result.ok) toast.error(result.error)
+          else toast.success('Retorno eliminado')
+        } catch (err) {
+          console.error('[handleDeleteReturn]', err)
+          toast.error(err instanceof Error ? err.message : 'Error inesperado')
+        }
       })
       return
     }
     startTransition(async () => {
-      const result = await deleteReturn(id)
-      if (result && 'error' in result) toast.error(result.error)
-      else toast.success('Retorno eliminado')
+      try {
+        const result = await deleteReturn(id)
+        if (result && 'error' in result) toast.error(result.error)
+        else toast.success('Retorno eliminado')
+      } catch (err) {
+        console.error('[handleDeleteReturn]', err)
+        toast.error(err instanceof Error ? err.message : 'Error inesperado')
+      }
     })
   }, [])
 
