@@ -442,8 +442,9 @@ function SavingsSectionImpl({
 
       {/* Goal create/edit modal */}
       {showForm && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={closeForm}>
-          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 p-6" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={closeForm}>
+          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
               {editing ? 'Editar Meta' : 'Nueva Meta de Ahorro'}
             </h3>
@@ -522,14 +523,16 @@ function SavingsSectionImpl({
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* Goal delete confirm modal */}
       {deletingId && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setDeletingId(null)}>
-          <div className="animate-modal w-full max-w-sm rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 p-6 text-center" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={() => setDeletingId(null)}>
+          <div className="animate-modal w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
             <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-300">
               ¿Eliminar esta meta y todos sus aportes? Esta acción no se puede deshacer.
             </p>
@@ -549,14 +552,16 @@ function SavingsSectionImpl({
                 Eliminar
               </button>
             </div>
+            </div>
           </div>
         </div>
       )}
 
       {/* Contribution modal */}
       {contributingGoalId && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={closeContribForm}>
-          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 p-6" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={closeContribForm}>
+          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
               Registrar Aporte
             </h3>
@@ -618,14 +623,16 @@ function SavingsSectionImpl({
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* Contribution delete confirm modal */}
       {deletingContribId && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setDeletingContribId(null)}>
-          <div className="animate-modal w-full max-w-sm rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 p-6 text-center" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={() => setDeletingContribId(null)}>
+          <div className="animate-modal w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
             <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-300">
               ¿Eliminar este aporte? El estado de la meta no cambiará automáticamente.
             </p>
@@ -644,6 +651,7 @@ function SavingsSectionImpl({
               >
                 Eliminar
               </button>
+            </div>
             </div>
           </div>
         </div>
