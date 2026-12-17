@@ -294,9 +294,9 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
 
       {/* Form modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0 bg-black/50 backdrop-blur-sm dark:bg-black/60" onClick={() => setShowForm(false)}>
-          <div className="animate-modal w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200/60 bg-white shadow-2xl dark:border-zinc-700/50 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 dark:bg-black/60" onClick={() => setShowForm(false)}>
+          <div className="animate-modal w-full sm:max-w-md overflow-hidden rounded-t-2xl sm:rounded-2xl border border-zinc-200/60 bg-white shadow-2xl dark:border-zinc-700/50 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="h-[88svh] sm:h-auto sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-5 text-base font-semibold text-zinc-950 dark:text-white">
               {editing ? 'Editar Deuda' : 'Nueva Deuda'}
             </h3>
@@ -397,8 +397,8 @@ function DebtSectionImpl({ debts, onAdd, onUpdate, onDelete, onPayment, isPendin
 
       {/* Payment modal */}
       {payingDebtId && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 px-4 pb-4 sm:pb-0 dark:bg-black/60 backdrop-blur-sm" onClick={() => setPayingDebtId(null)}>
-          <div className="animate-modal w-full max-w-sm rounded-2xl border border-zinc-300 bg-white p-6 shadow-2xl max-h-[90svh] overflow-y-auto dark:border-zinc-700 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 dark:bg-black/60" onClick={() => setPayingDebtId(null)}>
+          <div className="animate-modal w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-zinc-300 bg-white p-6 shadow-2xl h-[88svh] sm:h-auto sm:max-h-[90svh] overflow-y-auto dark:border-zinc-700 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">Registrar Pago</h3>
             <form
               onSubmit={e => {

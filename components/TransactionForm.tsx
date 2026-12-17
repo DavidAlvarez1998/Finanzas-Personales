@@ -26,34 +26,25 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
     const d = String(now.getDate()).padStart(2, '0')
     return `${y}-${m}-${d}`
   })
-  const [description, setDescription] = useState('')
-  const [descriptionError, setDescriptionError] = useState<string | null>(null)
   const [type, setType] = useState<'income' | 'expense'>(initialType)
   const [amount, setAmount] = useState('')
   const [amountError, setAmountError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [category, setCategory] = useState('')
-  const [notes, setNotes] = useState('')
+  const [notes] = useState('')
 
   useEffect(() => {
     if (editing) {
       setDate(editing.date.split('T')[0])
-      setDescription(editing.description)
       setType(editing.income ? 'income' : 'expense')
       setAmount(String(editing.income ?? editing.expense ?? ''))
       setCurrency(editing.currency ?? currencies[0] ?? 'COP')
       setCategory(editing.category ?? '')
-      setNotes(editing.notes ?? '')
     }
   }, [editing])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const trimmedDescription = description.trim()
-    if (!trimmedDescription) {
-      setDescriptionError('La descripción es obligatoria')
-      return
-    }
     const num = parseFloat(amount)
     if (!date || isNaN(num) || num <= 0) {
       if (isNaN(num) || num <= 0) {
@@ -61,7 +52,6 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
       }
       return
     }
-    setDescriptionError(null)
     setAmountError(null)
     const now = new Date()
     const hh = String(now.getHours()).padStart(2, '0')
@@ -75,9 +65,10 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
     const originalTime = editing?.date.includes('T') ? editing.date.split('T')[1].slice(0, 8) : null
     const datetime = `${date}T${originalTime ?? `${hh}:${mm}:${ss}${tz}`}`
 
+    const autoDescription = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
     onSave({
       date: datetime,
-      description: trimmedDescription.toUpperCase(),
+      description: autoDescription,
       income: type === 'income' ? num : null,
       expense: type === 'expense' ? num : null,
       currency,
@@ -88,9 +79,9 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0 dark:bg-black/60" onClick={onClose}>
-      <div className={`animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200/60 bg-white shadow-2xl dark:border-zinc-700/50 dark:bg-zinc-900${className ? ` ${className}` : ''}`} onClick={e => e.stopPropagation()}>
-        <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 dark:bg-black/60" onClick={onClose}>
+      <div className={`animate-modal w-full sm:max-w-md overflow-hidden rounded-t-2xl sm:rounded-2xl border border-zinc-200/60 bg-white shadow-2xl dark:border-zinc-700/50 dark:bg-zinc-900${className ? ` ${className}` : ''}`} onClick={e => e.stopPropagation()}>
+        <div className="h-[88svh] sm:h-auto sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
         <h2 className={`mb-5 text-base font-semibold ${type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
           {editing
             ? (type === 'income' ? 'Editar Ingreso' : 'Editar Egreso')
@@ -123,47 +114,6 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
                 ...(type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => ({ value: c, label: c })),
               ]}
               accent="sky"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-              Descripción
-            </label>
-            <input
-              type="text"
-              value={description}
-              onChange={e => {
-                setDescription(e.target.value)
-                if (descriptionError) setDescriptionError(null)
-              }}
-              placeholder="Ej: Salario semanal"
-              aria-invalid={descriptionError ? 'true' : undefined}
-              aria-describedby={descriptionError ? 'description-error' : undefined}
-              className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 ${
-                descriptionError
-                  ? 'border-rose-500 bg-rose-50 text-zinc-950 placeholder-zinc-400 focus:border-rose-500 focus:ring-rose-500/30 dark:border-rose-500 dark:bg-rose-950/20 dark:text-white dark:placeholder-zinc-500'
-                  : 'border-zinc-300 bg-zinc-100 text-zinc-950 placeholder-zinc-400 focus:border-sky-500 focus:ring-sky-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500'
-              }`}
-            />
-            {descriptionError && (
-              <p id="description-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                {descriptionError}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-              Notas
-            </label>
-            <textarea
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              placeholder="Notas opcionales..."
-              rows={2}
-              maxLength={280}
-              className="w-full resize-none rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500"
             />
           </div>
 
