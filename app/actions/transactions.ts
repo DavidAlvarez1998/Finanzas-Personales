@@ -13,7 +13,6 @@ export async function createTransaction(
   if (!session) return { error: 'Unauthorized' }
 
   const id = formData.get('id') as string | null  // optional client-supplied UUID
-  const description = formData.get('description') as string | null
   const date = formData.get('date') as string | null
   const type = formData.get('type') as string | null
   const amountRaw = formData.get('amount') as string | null
@@ -21,7 +20,7 @@ export async function createTransaction(
   const category = (formData.get('category') as string | null) || null
   const notes = (formData.get('notes') as string | null) || null
 
-  if (!description || !date || !type || !amountRaw) {
+  if (!date || !type || !amountRaw) {
     return { error: 'Todos los campos son obligatorios.' }
   }
 
@@ -32,13 +31,14 @@ export async function createTransaction(
 
   const income = type === 'income' ? amount : null
   const expense = type === 'expense' ? amount : null
+  const description = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
 
   const supabase = createServerClient()
 
   const insertData: Record<string, unknown> = {
     user_id: session.userId,
     date,
-    description: description.toUpperCase(),
+    description,
     income,
     expense,
     currency,
@@ -72,7 +72,6 @@ export async function updateTransaction(
   const session = await getSessionForAction()
   if (!session) return { error: 'Unauthorized' }
 
-  const description = formData.get('description') as string | null
   const date = formData.get('date') as string | null
   const type = formData.get('type') as string | null
   const amountRaw = formData.get('amount') as string | null
@@ -80,7 +79,7 @@ export async function updateTransaction(
   const category = (formData.get('category') as string | null) || null
   const notes = (formData.get('notes') as string | null) || null
 
-  if (!description || !date || !type || !amountRaw) {
+  if (!date || !type || !amountRaw) {
     return { error: 'Todos los campos son obligatorios.' }
   }
 
@@ -91,13 +90,14 @@ export async function updateTransaction(
 
   const income = type === 'income' ? amount : null
   const expense = type === 'expense' ? amount : null
+  const description = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
 
   const supabase = createServerClient()
   const { data, error } = await supabase
     .from('transactions')
     .update({
       date,
-      description: description.toUpperCase(),
+      description,
       income,
       expense,
       currency,
