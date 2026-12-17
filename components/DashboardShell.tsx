@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useTransition, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { useDelayedUnmount } from '@/lib/hooks/useDelayedUnmount'
 import { toast } from 'sonner'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -183,6 +184,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [initialType, setInitialType] = useState<'income' | 'expense'>('expense')
   const [isPending, startTransition] = useTransition()
+  const router = useRouter()
   const [pickerOpen, setPickerOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { online } = useNetworkStatus()
@@ -899,13 +901,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await createInvestment(fd)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Inversión creada')
+        else { toast.success('Inversión creada'); router.refresh() }
       } catch (err) {
         console.error('[handleCreateInvestment]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [userId])
+  }, [userId, router])
 
   const handleUpdateInvestment = useCallback((id: string, payload: Record<string, unknown>) => {
     if (OFFLINE_ENABLED) {
@@ -929,13 +931,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await updateInvestment(id, fd)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Inversión actualizada')
+        else { toast.success('Inversión actualizada'); router.refresh() }
       } catch (err) {
         console.error('[handleUpdateInvestment]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [])
+  }, [router])
 
   const handleDeleteInvestment = useCallback((id: string) => {
     if (OFFLINE_ENABLED) {
@@ -955,13 +957,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await deleteInvestment(id)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Inversión eliminada')
+        else { toast.success('Inversión eliminada'); router.refresh() }
       } catch (err) {
         console.error('[handleDeleteInvestment]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [])
+  }, [router])
 
   const handleUpdateInvestmentStatus = useCallback((id: string, status: InvestmentStatus) => {
     if (OFFLINE_ENABLED) {
@@ -981,13 +983,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await updateInvestmentStatus(id, status)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Estado actualizado')
+        else { toast.success('Estado actualizado'); router.refresh() }
       } catch (err) {
         console.error('[handleUpdateInvestmentStatus]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [])
+  }, [router])
 
   const handleAddReturn = useCallback((investmentId: string, payload: Record<string, unknown>) => {
     if (OFFLINE_ENABLED) {
@@ -1014,13 +1016,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await addReturn(investmentId, fd)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Retorno registrado')
+        else { toast.success('Retorno registrado'); router.refresh() }
       } catch (err) {
         console.error('[handleAddReturn]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [])
+  }, [router])
 
   const handleDeleteReturn = useCallback((id: string) => {
     if (OFFLINE_ENABLED) {
@@ -1040,13 +1042,13 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
       try {
         const result = await deleteReturn(id)
         if (result && 'error' in result) toast.error(result.error)
-        else toast.success('Retorno eliminado')
+        else { toast.success('Retorno eliminado'); router.refresh() }
       } catch (err) {
         console.error('[handleDeleteReturn]', err)
         toast.error(err instanceof Error ? err.message : 'Error inesperado')
       }
     })
-  }, [])
+  }, [router])
 
   // ── Ahorro handlers ──────────────────────────────────────────────────
 

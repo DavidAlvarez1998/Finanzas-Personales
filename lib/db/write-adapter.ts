@@ -479,10 +479,15 @@ export async function writeOp(
     await db.pending_ops.put(op)
   })
 
+  // Fire-and-forget: the optimistic write is already committed to Dexie above.
+  // Awaiting drainQueue() inside startTransition keeps isPending=true for the
+  // entire HTTP round-trip (+ retries), which blocks all disabled={isPending}
+  // buttons and also delays React 19 from flushing live-query state updates.
+  // Drain runs in the background; failures are handled by the DeadLetterDrawer.
   if (typeof navigator !== 'undefined' && navigator.onLine) {
-    // Lazy import to avoid circular dependency at module init time
-    const { drainQueue } = await import('./sync')
-    await drainQueue()
+    import('./sync').then(({ drainQueue }) => {
+      drainQueue().catch(err => console.error('[writeOp] drain error', err))
+    })
   }
 
   return { ok: true, id }
