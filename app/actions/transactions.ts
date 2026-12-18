@@ -19,6 +19,7 @@ export async function createTransaction(
   const currency = (formData.get('currency') as string | null) ?? 'COP'
   const category = (formData.get('category') as string | null) || null
   const notes = (formData.get('notes') as string | null) || null
+  const descriptionRaw = (formData.get('description') as string | null)?.trim() || null
 
   if (!date || !type || !amountRaw) {
     return { error: 'Todos los campos son obligatorios.' }
@@ -31,7 +32,7 @@ export async function createTransaction(
 
   const income = type === 'income' ? amount : null
   const expense = type === 'expense' ? amount : null
-  const description = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
+  const description = descriptionRaw ?? (category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO'))
 
   const supabase = createServerClient()
 
@@ -78,6 +79,7 @@ export async function updateTransaction(
   const currency = (formData.get('currency') as string | null) ?? 'COP'
   const category = (formData.get('category') as string | null) || null
   const notes = (formData.get('notes') as string | null) || null
+  const descriptionRaw = (formData.get('description') as string | null)?.trim() || null
 
   if (!date || !type || !amountRaw) {
     return { error: 'Todos los campos son obligatorios.' }
@@ -90,7 +92,7 @@ export async function updateTransaction(
 
   const income = type === 'income' ? amount : null
   const expense = type === 'expense' ? amount : null
-  const description = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
+  const description = descriptionRaw ?? (category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO'))
 
   const supabase = createServerClient()
   const { data, error } = await supabase

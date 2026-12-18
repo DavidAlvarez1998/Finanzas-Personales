@@ -457,7 +457,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
         } else {
           const result = await writeOp('transaction.create', {
             user_id: userId,
-            description: t.description.toUpperCase(),
+            description: t.description,
             date: t.date,
             income: type === 'income' ? amount : null,
             expense: type === 'expense' ? amount : null,
