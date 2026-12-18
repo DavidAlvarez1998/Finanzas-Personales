@@ -481,9 +481,9 @@ function InversionesSectionImpl({
 
       {/* Investment create/edit modal */}
       {showForm && (
-        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4" onClick={closeForm}>
-          <div className="animate-modal w-full sm:max-w-md overflow-hidden rounded-t-2xl sm:rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[88svh] sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={closeForm}>
+          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
               {editing ? 'Editar Inversión' : 'Nueva Inversión'}
             </h3>
@@ -622,9 +622,9 @@ function InversionesSectionImpl({
 
       {/* Investment delete confirm modal */}
       {deletingId && (
-        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={() => setDeletingId(null)}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setDeletingId(null)}>
           <div className="animate-modal w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
+            <div className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
             <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-300">
               ¿Eliminar esta inversión y todos sus retornos? Esta acción no se puede deshacer.
             </p>
@@ -651,9 +651,9 @@ function InversionesSectionImpl({
 
       {/* Add return modal */}
       {returnInvestmentId && (
-        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4" onClick={closeReturnForm}>
-          <div className="animate-modal w-full sm:max-w-md overflow-hidden rounded-t-2xl sm:rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[88svh] sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={closeReturnForm}>
+          <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
+            <div className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
               Registrar Retorno
             </h3>
@@ -722,9 +722,9 @@ function InversionesSectionImpl({
 
       {/* Return delete confirm modal */}
       {deletingReturnId && (
-        <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0" onClick={() => setDeletingReturnId(null)}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setDeletingReturnId(null)}>
           <div className="animate-modal w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
+            <div className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable] text-center">
             <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-300">
               ¿Eliminar este retorno? Los totales de la inversión se recalcularán automáticamente.
             </p>
