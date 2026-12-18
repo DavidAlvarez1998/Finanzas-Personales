@@ -81,7 +81,7 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 dark:bg-black/60" onClick={onClose}>
       <div className={`animate-modal w-full sm:max-w-md overflow-hidden rounded-t-2xl sm:rounded-2xl border border-zinc-200/60 bg-white shadow-2xl dark:border-zinc-700/50 dark:bg-zinc-900${className ? ` ${className}` : ''}`} onClick={e => e.stopPropagation()}>
-        <div className="h-[88svh] sm:h-auto sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+        <div className="max-h-[88svh] sm:max-h-[90svh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
         <h2 className={`mb-5 text-base font-semibold ${type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
           {editing
             ? (type === 'income' ? 'Editar Ingreso' : 'Editar Egreso')
