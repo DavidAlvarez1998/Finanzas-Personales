@@ -31,7 +31,7 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
   const [amountError, setAmountError] = useState<string | null>(null)
   const [currency, setCurrency] = useState(() => currencies[0] ?? 'COP')
   const [category, setCategory] = useState('')
-  const [notes] = useState('')
+  const [description, setDescription] = useState('')
 
   useEffect(() => {
     if (editing) {
@@ -40,6 +40,7 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
       setAmount(String(editing.income ?? editing.expense ?? ''))
       setCurrency(editing.currency ?? currencies[0] ?? 'COP')
       setCategory(editing.category ?? '')
+      setDescription(editing.description ?? '')
     }
   }, [editing])
 
@@ -68,12 +69,12 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
     const autoDescription = category ? category.toUpperCase() : (type === 'income' ? 'INGRESO' : 'EGRESO')
     onSave({
       date: datetime,
-      description: autoDescription,
+      description: description.trim() || autoDescription,
       income: type === 'income' ? num : null,
       expense: type === 'expense' ? num : null,
       currency,
       category: category || null,
-      notes: notes.trim() || null,
+      notes: null,
     })
     onClose()
   }
@@ -114,6 +115,19 @@ export function TransactionForm({ onSave, onClose, editing, initialType = 'expen
                 ...(type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => ({ value: c, label: c })),
               ]}
               accent="sky"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+              Descripción
+            </label>
+            <input
+              type="text"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder={category ? category : (type === 'income' ? 'Ingreso' : 'Egreso')}
+              className="w-full rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-950 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500"
             />
           </div>
 
