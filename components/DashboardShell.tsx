@@ -1295,6 +1295,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
               />
             )}
           </div>
+          {tab === 'transactions' && (
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={() => { setEditing(null); setInitialType('income'); setShowForm(true) }}
@@ -1309,6 +1310,7 @@ export function DashboardShell({ userId, transactions: serverTransactions, debts
               + Egreso
             </button>
           </div>
+          )}
         </div>
       </header>
 
