@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, memo, useMemo } from 'react'
+import { useState, memo, useMemo, useRef } from 'react'
 import { AmountInput } from '@/components/AmountInput'
 import { Select } from '@/components/ui/Select'
 import { currencyLabel, currencyFlagUrl } from '@/lib/constants/currencies'
@@ -138,6 +138,7 @@ function InversionesSectionImpl({
 
   // Accordion
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const formScrollRef = useRef<HTMLDivElement>(null)
 
   function openCreate() {
     setEditing(null)
@@ -186,7 +187,10 @@ function InversionesSectionImpl({
       setPrincipalError('El capital inicial debe ser mayor a 0')
       hasError = true
     }
-    if (hasError) return
+    if (hasError) {
+      formScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     setNombreError(null)
     setPrincipalError(null)
     const payload: Record<string, unknown> = {
@@ -483,7 +487,7 @@ function InversionesSectionImpl({
       {showForm && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={closeForm}>
           <div className="animate-modal w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900" onClick={e => e.stopPropagation()}>
-            <div className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
+            <div ref={formScrollRef} className="max-h-[85vh] overflow-y-auto p-4 sm:p-6 [scrollbar-gutter:stable]">
             <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
               {editing ? 'Editar Inversión' : 'Nueva Inversión'}
             </h3>
